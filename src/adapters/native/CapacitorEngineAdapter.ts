@@ -70,7 +70,9 @@ export class CapacitorEngineAdapter implements EnginePort {
       else if (mult === 3) coreSettings['mupen64plus-43screensize'] = '1920x1440';
       else if (mult >= 4) coreSettings['mupen64plus-43screensize'] = '2560x1920';
     }
-    if (configMatrix.rdpPlugin) coreSettings['mupen64plus-rdp-plugin'] = String(configMatrix.rdpPlugin).toLowerCase();
+    const rdp = String(configMatrix.rdpPlugin || '').toLowerCase();
+    coreSettings['mupen64plus-rdp-plugin'] = (rdp === 'gliden64' || rdp === 'glide64' || rdp === 'rice') ? rdp : 'gliden64';
+    coreSettings['mupen64plus-rsp-plugin'] = 'hle';
     if (configMatrix.framerate_hack !== undefined) coreSettings['mupen64plus-virefresh'] = configMatrix.framerate_hack ? 'True' : 'False';
     if (configMatrix.cpucore) coreSettings['mupen64plus-cpucore'] = String(configMatrix.cpucore);
 
