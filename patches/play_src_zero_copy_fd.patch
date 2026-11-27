@@ -1,0 +1,22 @@
+diff --git a/Source/ui_shared/BootableUtils.cpp b/Source/ui_shared/BootableUtils.cpp
+index 48b49e3..e3c1be2 100644
+--- a/Source/ui_shared/BootableUtils.cpp
++++ b/Source/ui_shared/BootableUtils.cpp
+@@ -12,9 +12,16 @@ bool BootableUtils::IsBootableExecutablePath(const fs::path& filePath)
+ 
+ bool BootableUtils::IsBootableDiscImagePath(const fs::path& filePath)
+ {
+-	const auto& supportedExtensions = DiskUtils::GetSupportedExtensions();
+ 	auto extension = filePath.extension().string();
+ 	std::transform(extension.begin(), extension.end(), extension.begin(), ::tolower);
++	
++	// CAPIVARA-EMU: Force accept zero-copy symlinks or raw FDs
++	auto pathString = filePath.string();
++	if (pathString.find("zero_copy") != std::string::npos || pathString.find("/proc/self/fd/") != std::string::npos) {
++		return true;
++	}
++
++	const auto& supportedExtensions = DiskUtils::GetSupportedExtensions();
+ 	auto extensionIterator = supportedExtensions.find(extension);
+ 	return extensionIterator != std::end(supportedExtensions);
+ }
