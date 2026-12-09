@@ -3,6 +3,7 @@ import { TenantInfo, GameItem, CoreConfigTemplate } from '../types';
 import { registerPlugin } from '@capacitor/core';
 import { EmulatorConfigModal } from './EmulatorConfigModal';
 import { GameScraperService } from '../services/GameScraperService';
+import { formatFileSize } from '../utils/formatFileSize';
 
 const CapivaraEngine = registerPlugin<any>('CapivaraEngine');
 
@@ -46,7 +47,7 @@ export function ConsoleView({ tenant, onBack, onLaunchGame }: Props) {
           title: metadata.title,
           tenantId: tenant.id,
           fileName: f.name,
-          fileSize: 'N/A',
+          fileSize: formatFileSize(f.size),
           crc32: 'N/A',
           boxArtUrl: metadata.coverUrl,
           rating: 0,

@@ -3,7 +3,6 @@ import { GameItem, TenantInfo } from '../../types';
 import { sfx } from '../../utils/sfx';
 
 import { CapyLogo } from '../CapyLogo';
-import { RomFolderPickerModal } from '../RomFolderPickerModal';
 import { CastButton } from '../CastButton';
 import { GameScraperService } from '../../services/GameScraperService';
 import { useGamepadNavigation } from '../../hooks/useGamepadNavigation';
@@ -16,19 +15,24 @@ export interface SwitchMinimalLayoutProps {
   onOpenAutofire: (tenant: TenantInfo) => void;
   onToggleLayout: () => void;
   onRomsMapped: () => void;
+  // O seletor de pasta vive no App (para o onboarding poder abri-lo também)
+  onOpenRomPicker: (tenant: TenantInfo) => void;
+  isRomPickerOpen: boolean;
   initialTenantId?: string | null;
   lang?: 'pt' | 'en';
   onToggleLang?: () => void;
 }
 
-export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({ 
-  tenants = [], 
-  onLaunch, 
-  onRunScraper, 
-  onOpenSaves, 
+export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
+  tenants = [],
+  onLaunch,
+  onRunScraper,
+  onOpenSaves,
   onOpenAutofire,
   onToggleLayout,
   onRomsMapped,
+  onOpenRomPicker,
+  isRomPickerOpen,
   initialTenantId,
   lang = 'pt',
   onToggleLang
@@ -46,12 +50,11 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
     return 0;
   });
   const [activeGameIdx, setActiveGameIdx] = useState(0);
-  const [romPickerTenant, setRomPickerTenant] = useState<TenantInfo | null>(null);
   const [currentTime, setCurrentTime] = useState('14:45 PM');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Enable gamepad navigation globally for this layout
-  useGamepadNavigation(!romPickerTenant);
+  useGamepadNavigation(!isRomPickerOpen);
 
   const activeCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -82,7 +85,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
         return;
       }
 
-      if (romPickerTenant) return;
+      if (isRomPickerOpen) return;
 
       if (!selectedTenant) {
         const count = tenants.length;
@@ -131,38 +134,27 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedTenant, activeTenantIdx, activeGameIdx, tenants, romPickerTenant, onLaunch, filteredGames]);
+  }, [selectedTenant, activeTenantIdx, activeGameIdx, tenants, isRomPickerOpen, onLaunch, filteredGames]);
 
   return (
     <>
-      {romPickerTenant && (
-        <RomFolderPickerModal
-          tenant={romPickerTenant}
-          onClose={() => setRomPickerTenant(null)}
-          onMapped={() => {
-            setRomPickerTenant(null);
-            if (onRomsMapped) onRomsMapped();
-          }}
-        />
-      )}
-      
       <div 
         id="geometric-balance-container"
         className="w-full h-[100dvh] bg-[#0f111a] text-white flex flex-col justify-between overflow-hidden select-none font-sans pt-[max(env(safe-area-inset-top),1rem)]"
       >
         {/* Geometric Balance Header */}
-        <header id="top-header" className="flex items-center justify-between px-4 sm:px-8 py-3.5 sm:py-4 border-b border-white/5 shrink-0">
-          <div className="flex items-center space-x-3 sm:space-x-4">
+        <header id="top-header" className="flex items-center justify-between gap-2 px-3 sm:px-8 py-3.5 sm:py-4 border-b border-white/5 shrink-0">
+          <div className="flex items-center space-x-2 sm:space-x-4 min-w-0 shrink">
             <CapyLogo size={38} />
-            <div>
-              <h1 className="text-sm font-black tracking-[0.2em] uppercase text-white">CapivaraOS</h1>
-              <p className="text-[10px] font-mono text-cyan-400 truncate max-w-[200px] sm:max-w-md">
+            <div className="min-w-0">
+              <h1 className="text-sm font-black tracking-[0.2em] uppercase text-white truncate">CapivaraOS</h1>
+              <p className="text-[10px] font-mono text-cyan-400 truncate max-w-[160px] sm:max-w-md">
                 {selectedTenant ? selectedTenant.originalConsole || selectedTenant.name : 'Console & Emulation Frontend'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3 sm:space-x-5">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Cast Button */}
             <CastButton />
 
@@ -179,7 +171,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                   sfx.playSelect();
                   onToggleLang();
                 }}
-                className="px-2.5 py-1 bg-zinc-800/90 hover:bg-amber-950 text-amber-400 border border-amber-500/30 hover:border-amber-400 rounded-lg text-[10px] font-bold shadow-xs active:scale-95 transition-all flex items-center space-x-1"
+                className="px-2 py-1 bg-zinc-800/90 hover:bg-amber-950 text-amber-400 border border-amber-500/30 hover:border-amber-400 rounded-lg text-[10px] font-bold shadow-xs active:scale-95 transition-all flex items-center space-x-1 whitespace-nowrap shrink-0"
                 title={lang === 'pt' ? 'Mudar para Inglês (Switch to English)' : 'Switch to Portuguese (Mudar para Português)'}
               >
                 <span>{lang === 'pt' ? '🇧🇷 PT' : '🇺🇸 EN'}</span>
@@ -193,15 +185,15 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                 sfx.playSelect();
                 if (onToggleLayout) onToggleLayout();
               }}
-              className="px-2.5 py-1 bg-zinc-800/90 hover:bg-cyan-950 text-cyan-400 border border-cyan-500/30 hover:border-cyan-400 rounded-lg text-[10px] font-bold shadow-xs active:scale-95 transition-all flex items-center space-x-1"
+              className="px-2 py-1 bg-zinc-800/90 hover:bg-cyan-950 text-cyan-400 border border-cyan-500/30 hover:border-cyan-400 rounded-lg text-[10px] font-bold shadow-xs active:scale-95 transition-all flex items-center space-x-1 whitespace-nowrap shrink-0"
               title="Alternar para layout Steam Deck"
             >
               <span>➔</span>
               <span>STEAM OS</span>
             </button>
 
-            {/* System Info */}
-            <div className="flex items-center space-x-2 text-zinc-400 text-xs font-mono">
+            {/* System Info — escondida em telas muito estreitas para não cortar o cabeçalho */}
+            <div className="hidden min-[480px]:flex items-center space-x-2 text-zinc-400 text-xs font-mono">
               <span className="bg-zinc-800 px-2 py-1 rounded border border-white/10 text-[11px]">100% 🔋</span>
               <span className="opacity-50 uppercase tracking-tighter text-[10px] hidden md:inline">{currentTime}</span>
             </div>
@@ -212,8 +204,8 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
         {!selectedTenant ? (
           <main id="console-selection-section" className="flex-1 flex flex-col min-h-0 overflow-hidden px-4 sm:px-8 py-4 sm:py-6">
             <div className="flex justify-between items-center mb-4 shrink-0">
-              <div className="flex items-center space-x-3">
-                <h2 className="text-xs font-black uppercase tracking-widest text-zinc-400">
+              <div className="flex items-center space-x-3 min-w-0">
+                <h2 className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-zinc-400 whitespace-nowrap">
                   {lang === 'en' ? 'Available Emulators' : 'Emuladores Disponíveis'} <span className="text-cyan-400 text-sm">({tenants.length || 0})</span>
                 </h2>
                 <div className="hidden sm:flex space-x-1.5">
@@ -233,7 +225,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                   className="px-3 py-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 border border-white/10 hover:text-white transition-colors flex items-center space-x-1.5"
                 >
                   <span>🔍</span>
-                  <span>Scraper de Metadados</span>
+                  <span>Scraper<span className="hidden min-[400px]:inline"> de Metadados</span></span>
                 </button>
               </div>
             </div>
@@ -315,7 +307,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               sfx.playSelect();
-                              setRomPickerTenant(t);
+                              onOpenRomPicker(t);
                             }}
                             className="text-[11px] text-zinc-500 hover:text-cyan-300 p-1 hover:bg-zinc-800 rounded transition-colors"
                             title="Configurar pasta de ROMs"
@@ -359,7 +351,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                   id="btn-manage-rom-folder"
                   onClick={() => {
                     sfx.playSelect();
-                    setRomPickerTenant(selectedTenant);
+                    onOpenRomPicker(selectedTenant);
                   }}
                   className="px-2.5 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 text-xs font-mono border border-white/5 flex items-center space-x-1 transition-colors shrink-0"
                 >
@@ -393,22 +385,21 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
             </div>
 
             {selectedTenant.games && selectedTenant.games.length > 0 ? (
-              <div className="flex-1 grid grid-cols-12 gap-4 lg:gap-6 min-h-0 overflow-hidden">
+              <div className="flex-1 grid grid-cols-12 gap-4 lg:gap-6 min-h-0 overflow-y-auto sm:overflow-hidden custom-scrollbar">
                 
                 {/* LEFT SECTION (Col-span-4/5): HERO GAME SHOWCASE & METADATA BENTO BOX */}
-                <section className="col-span-12 sm:col-span-5 md:col-span-4 lg:col-span-4 xl:col-span-4 flex flex-col space-y-3 lg:space-y-4 overflow-y-auto custom-scrollbar pr-1 shrink-0">
+                <section className="col-span-12 sm:col-span-5 md:col-span-4 lg:col-span-4 xl:col-span-4 flex flex-col space-y-3 lg:space-y-4 overflow-visible sm:overflow-y-auto custom-scrollbar pr-1 shrink-0">
                   {activeGame ? (
                     <>
                       {/* Geometric Balance Hero Showcase Card */}
-                      <div className="relative group w-full aspect-[21/9] sm:aspect-[4/5] rounded-3xl overflow-hidden border-4 border-cyan-500 shadow-2xl shadow-cyan-500/20 shrink-0 bg-zinc-900">
+                      <div className="relative group w-full aspect-[4/3] sm:aspect-[4/5] rounded-3xl overflow-hidden border-4 border-cyan-500 shadow-2xl shadow-cyan-500/20 shrink-0 bg-zinc-900">
                         {activeGame.boxArtUrl ? (
                           <>
-                              <img 
-                                src={GameScraperService.getCachedUrl(activeGame.id) || activeGame.boxArtUrl} 
-                                alt={activeGame.title} 
+                              <img
+                                src={activeGame.boxArtUrl}
+                                alt={activeGame.title}
                                 referrerPolicy="no-referrer"
-                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                                onLoad={(e) => GameScraperService.setCachedUrl(activeGame.id, e.currentTarget.src)}
+                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 onError={(e) => {
                                   const target = e.currentTarget;
                                   const retryCount = parseInt(target.dataset.retryCount || '0', 10);
@@ -434,26 +425,21 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                           <div className={`absolute inset-0 bg-gradient-to-br ${activeGame.banner || 'from-indigo-900 to-purple-900'} flex items-center justify-center p-6 text-center`}>
                             <div>
                               <div className="text-5xl mb-3">⚔️</div>
-                              <h2 className="text-2xl font-black leading-tight uppercase">{activeGame.title}</h2>
-                              <p className="text-xs text-cyan-400 font-mono mt-2 tracking-widest uppercase">{activeGame.developer || 'Retro'} • {activeGame.releaseYear || '1995'}</p>
                             </div>
                           </div>
                         )}
 
                         {/* Bottom Gradient Overlay with Rating & Genre */}
-                        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 bg-gradient-to-t from-black/95 via-black/60 to-transparent">
+                        <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5 bg-gradient-to-t from-black/95 via-black/60 to-transparent">
                           <div className="mb-1">
-                            <h2 className="text-lg sm:text-xl font-black text-white leading-tight uppercase truncate drop-shadow-md">
+                            <h2 className="text-base sm:text-xl font-black text-white leading-tight uppercase truncate drop-shadow-md">
                               {activeGame.title}
                             </h2>
                             <p className="text-[10px] text-cyan-400 font-mono tracking-widest uppercase">
                               {activeGame.developer || selectedTenant.name} • {activeGame.releaseYear || '1995'}
                             </p>
                           </div>
-                          <div className="flex justify-between items-end pt-1">
-                            <span className="text-amber-400 text-xs sm:text-sm font-bold drop-shadow-sm">
-                              ★★★★★ {activeGame.rating || '9.8'}
-                            </span>
+                          <div className="flex justify-end items-end pt-1">
                             <span className="text-[10px] px-2 py-0.5 bg-black/70 rounded text-zinc-300 font-mono border border-white/10">
                               {activeGame.genre || 'RPG'}
                             </span>
@@ -478,7 +464,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                 </section>
 
                 {/* RIGHT SECTION (Col-span-8/7): LIBRARY GRID WITH STRICT NON-OVERLAPPING GEOMETRY */}
-                <section className="col-span-12 sm:col-span-7 md:col-span-8 lg:col-span-8 xl:col-span-8 flex flex-col min-h-0 overflow-hidden">
+                <section className="col-span-12 sm:col-span-7 md:col-span-8 lg:col-span-8 xl:col-span-8 flex flex-col min-h-0 overflow-visible sm:overflow-hidden">
                   <div className="flex items-center justify-between mb-3 shrink-0">
                     <h2 className="text-xs font-black uppercase tracking-widest text-zinc-400">
                       Library <span className="text-cyan-400 text-sm">({filteredGames.length} Games)</span>
@@ -493,9 +479,9 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                   </div>
 
                   {/* Strictly non-overlapping geometric cards grid */}
-                  <div 
+                  <div
                     id="games-scroll-viewport"
-                    className="flex-1 overflow-y-auto custom-scrollbar min-h-0 pr-1.5 pb-2"
+                    className="flex-1 overflow-visible sm:overflow-y-auto custom-scrollbar min-h-0 pr-1.5 pb-2"
                   >
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 pb-4">
                       {filteredGames.map((game, idx) => {
@@ -522,12 +508,11 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                           >
                             {/* Box Art / Icon Background */}
                             {game.boxArtUrl ? (
-                              <img 
-                                src={GameScraperService.getCachedUrl(game.id) || game.boxArtUrl} 
-                                alt={game.title} 
+                              <img
+                                src={game.boxArtUrl}
+                                alt={game.title}
                                 referrerPolicy="no-referrer"
                                 className="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity"
-                                onLoad={(e) => GameScraperService.setCachedUrl(game.id, e.currentTarget.src)}
                                 onError={(e) => {
                                   const target = e.currentTarget;
                                   const retryCount = parseInt(target.dataset.retryCount || '0', 10);
@@ -546,12 +531,9 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
 
                             {/* Top Badge */}
-                            <div className="relative z-10 w-full flex justify-between items-center text-[9px] font-mono">
+                            <div className="relative z-10 w-full flex justify-start items-center text-[9px] font-mono">
                               <span className="px-1.5 py-0.5 rounded bg-black/80 text-zinc-300 border border-white/10 truncate max-w-[60px]">
                                 {game.size || 'ROM'}
-                              </span>
-                              <span className="px-1.5 py-0.5 rounded bg-black/80 text-amber-300 font-bold border border-amber-500/20">
-                                ★ {game.rating || '5.0'}
                               </span>
                             </div>
 
@@ -606,7 +588,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
                     id="btn-map-folder-empty"
                     onClick={() => {
                       sfx.playSelect();
-                      setRomPickerTenant(selectedTenant);
+                      onOpenRomPicker(selectedTenant);
                     }}
                     className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition-transform"
                   >
@@ -630,20 +612,20 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
         )}
 
         {/* Geometric Balance Footer with authentic game controller glyphs */}
-        <footer id="bottom-footer" className="h-14 sm:h-16 border-t border-white/5 flex items-center justify-between px-4 sm:px-8 bg-black/20 shrink-0">
-          <div className="flex items-center space-x-4 sm:space-x-6">
+        <footer id="bottom-footer" className="h-14 sm:h-16 border-t border-white/5 flex items-center justify-between gap-2 px-3 sm:px-8 bg-black/20 shrink-0">
+          <div className="flex items-center space-x-4 sm:space-x-6 shrink-0 min-w-0">
             <div className="flex items-center space-x-2">
               <span className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center text-[10px] font-bold text-black shadow-xs">
                 A
               </span>
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Select Game</span>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest hidden min-[400px]:inline">Select Game</span>
             </div>
 
             <div className="flex items-center space-x-2">
               <span className="w-5 h-5 border border-zinc-500 rounded-full flex items-center justify-center text-[10px] font-bold text-zinc-400">
                 B
               </span>
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Back</span>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest hidden min-[400px]:inline">Back</span>
             </div>
 
             <div className="flex items-center space-x-2 hidden sm:flex">
@@ -654,7 +636,7 @@ export const SwitchMinimalLayout: React.FC<SwitchMinimalLayoutProps> = ({
             </div>
           </div>
 
-          <div className="text-[10px] font-mono text-zinc-600 tracking-tighter uppercase">
+          <div className="text-[10px] font-mono text-zinc-600 tracking-tighter uppercase truncate min-w-0 text-right">
             Capivara Engine v2.4.0-stable
           </div>
         </footer>

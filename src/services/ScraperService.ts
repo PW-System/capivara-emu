@@ -53,8 +53,9 @@ export class ScraperService {
       const cleanTitle = scrapeData.title;
       const titleLower = cleanTitle.toLowerCase();
       
-      // Still fetch mock stats (plays, rating, generic genre) for the UI flair
-      const matchKey = Object.keys(MOCK_SCRAPER_DATA).find(key => 
+      // Metadados genéricos por título (gênero/ano) para a UI — sem números
+      // inventados: "plays" e "rating" eram dados falsos do mock e foram removidos.
+      const matchKey = Object.keys(MOCK_SCRAPER_DATA).find(key =>
         key !== 'default' && titleLower.includes(key)
       );
       const metadata = MOCK_SCRAPER_DATA[matchKey || 'default'];
@@ -64,13 +65,11 @@ export class ScraperService {
         title: cleanTitle,
         genre: metadata.genre,
         year: metadata.year,
-        rating: metadata.rating,
-        size: game.size || 'N/A',
-        plays: metadata.plays,
+        size: game.fileSize || game.size || 'N/A',
         banner: metadata.banner,
         heroImage: metadata.heroImage,
         boxArtUrl: scrapeData.coverUrl,
-        coverUrl: scrapeData.coverUrl // Uses the Libretro URL or SVG fallback!
+        coverUrl: scrapeData.coverUrl // Capa com download único (cache local) ou fallback SVG
       };
     }));
   }

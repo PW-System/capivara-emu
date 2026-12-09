@@ -23,10 +23,10 @@ export const CastButton: React.FC = () => {
 
   return (
     <>
-      <button 
+      <button
         onClick={toggleCast}
         tabIndex={0}
-        className={`fixed top-4 right-20 z-[60] w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all border-2 ${isCasting ? 'bg-cyan-500 text-black border-cyan-300 animate-pulse' : 'bg-black/50 text-white border-white/10 hover:bg-black hover:border-cyan-500'}`}
+        className={`relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center shadow-lg transition-all border-2 ${isCasting ? 'bg-cyan-500 text-black border-cyan-300 animate-pulse' : 'bg-black/50 text-white border-white/10 hover:bg-black hover:border-cyan-500'}`}
         title="Cast para TV"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

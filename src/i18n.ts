@@ -30,7 +30,18 @@ export const I18N_DICT = {
     steamos_switch: '⇄ Switch',
     lang_btn: '🇧🇷 PT',
     lang_tooltip: 'Mudar para Inglês (Switch to English)',
-    lang_switched: 'Idioma alterado para Português (Brasil)'
+    lang_switched: 'Idioma alterado para Português (Brasil)',
+    ob_welcome_title: 'Bem-vindo ao Capivara EMU',
+    ob_welcome_text: 'Seus jogos retrô num só lugar: 8 consoles clássicos, com capas, saves e suporte a controle.',
+    ob_continue: 'Continuar',
+    ob_map_title: 'Mapeie sua pasta de ROMs',
+    ob_map_text: 'Escolha a pasta onde estão seus jogos. Use apenas ROMs dos seus próprios cartuchos e discos — uma pasta por console.',
+    ob_map_button: 'Mapear pasta de ROMs',
+    ob_map_later: 'Fazer depois',
+    ob_done_title: 'Capas, saves e controle',
+    ob_done_text: 'As capas dos jogos baixam sozinhas, uma vez só, e ficam guardadas no aparelho. Seus saves e screenshots ficam no celular — e dá pra jogar com controle Bluetooth.',
+    ob_start: 'Começar a jogar',
+    ob_skip: 'Pular'
   },
   en: {
     available_emulators: 'Available Emulators',
@@ -56,7 +67,18 @@ export const I18N_DICT = {
     steamos_switch: '⇄ Switch',
     lang_btn: '🇺🇸 EN',
     lang_tooltip: 'Switch to Portuguese (Mudar para Português)',
-    lang_switched: 'Language switched to English (US)'
+    lang_switched: 'Language switched to English (US)',
+    ob_welcome_title: 'Welcome to Capivara EMU',
+    ob_welcome_text: 'Your retro games in one place: 8 classic consoles, with box art, save states and gamepad support.',
+    ob_continue: 'Continue',
+    ob_map_title: 'Map your ROM folder',
+    ob_map_text: 'Choose the folder with your games. Only use ROMs from your own cartridges and discs — one folder per console.',
+    ob_map_button: 'Map ROM folder',
+    ob_map_later: 'Do it later',
+    ob_done_title: 'Box art, saves & gamepad',
+    ob_done_text: 'Game covers download automatically, once, and stay saved on your device. Your saves and screenshots stay on your phone — and you can play with a Bluetooth gamepad.',
+    ob_start: 'Start playing',
+    ob_skip: 'Skip'
   }
 };
 

@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TenantInfo, GameItem } from '../../types';
 import { CapyLogo } from '../CapyLogo';
 import { sfx } from '../../utils/sfx';
-import { RomFolderPickerModal } from '../RomFolderPickerModal';
 import { CastButton } from '../CastButton';
 import { GameScraperService } from '../../services/GameScraperService';
 import { useGamepadNavigation } from '../../hooks/useGamepadNavigation';
@@ -15,19 +14,24 @@ interface Props {
   onOpenAutofire: (tenant: TenantInfo) => void;
   onToggleLayout: () => void;
   onRomsMapped: () => void;
+  // O seletor de pasta vive no App (para o onboarding poder abri-lo também)
+  onOpenRomPicker: (tenant: TenantInfo) => void;
+  isRomPickerOpen: boolean;
   initialTenantId?: string | null;
   lang?: 'pt' | 'en';
   onToggleLang?: () => void;
 }
 
-export const SteamOSDeckLayout: React.FC<Props> = ({ 
-  tenants, 
-  onLaunch, 
-  onRunScraper, 
-  onOpenSaves, 
+export const SteamOSDeckLayout: React.FC<Props> = ({
+  tenants,
+  onLaunch,
+  onRunScraper,
+  onOpenSaves,
   onOpenAutofire,
   onToggleLayout,
   onRomsMapped,
+  onOpenRomPicker,
+  isRomPickerOpen,
   initialTenantId,
   lang = 'pt',
   onToggleLang
@@ -40,32 +44,25 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
     return 0;
   });
   const [selectedGameIdx, setSelectedGameIdx] = useState(0);
-  const [romPickerTenant, setRomPickerTenant] = useState<TenantInfo | null>(null);
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+
+  // Mantém a aba do console ativo sempre visível na barra rolável
+  useEffect(() => {
+    tabsRef.current
+      ?.querySelector('[data-active-tab="true"]')
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [selectedTenantIdx]);
 
   const activeTenant = tenants[selectedTenantIdx] || tenants[0];
   const activeGame = activeTenant?.games?.[selectedGameIdx] || activeTenant?.games?.[0] || null;
   const hasMappedDir = (t: TenantInfo) => !!localStorage.getItem(`mapped_dir_${t.id}`);
 
-  useGamepadNavigation(!romPickerTenant);
+  useGamepadNavigation(!isRomPickerOpen);
 
   if (!activeTenant) return <div className="p-8 text-white">Carregando Emuladores...</div>;
 
   return (
     <>
-      {romPickerTenant && (
-        <RomFolderPickerModal
-          tenant={romPickerTenant}
-          onClose={() => setRomPickerTenant(null)}
-          onMapped={() => {
-            setRomPickerTenant(null);
-            onRomsMapped();
-          }}
-        />
-      )}
-
-      {/* Cast Button */}
-      <CastButton />
-
       <div className="relative w-full h-[100dvh] overflow-y-auto overflow-x-hidden bg-[#07090e] flex flex-col pt-[max(env(safe-area-inset-top),2rem)] px-3 pb-4 select-none custom-scrollbar">
         {/* Dynamic Background Blur Hero */}
         <div 
@@ -88,10 +85,11 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
 
           {/* Console tabs scroll + Toggle */}
           <div className="w-full md:w-auto flex items-center space-x-1 min-w-0 bg-black/50 px-1 py-1 rounded-2xl border border-white/10 backdrop-blur-md overflow-hidden shrink-0">
-            <div className="flex space-x-1 overflow-x-auto custom-scrollbar flex-1">
+            <div ref={tabsRef} className="flex space-x-1 overflow-x-auto custom-scrollbar flex-1">
               {tenants.map((t, idx) => (
                 <button
                   key={t.id}
+                  data-active-tab={selectedTenantIdx === idx ? 'true' : undefined}
                   onClick={() => {
                     sfx.playSelect();
                     setSelectedTenantIdx(idx);
@@ -107,6 +105,8 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
                 </button>
               ))}
             </div>
+            {/* Cast para TV — dentro da barra, sem cobrir os outros botões */}
+            <CastButton />
             {onToggleLang && (
               <button
                 onClick={onToggleLang}
@@ -145,7 +145,6 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
               {/* Subtitle */}
               <p className="text-[10px] sm:text-xs text-zinc-400 font-mono max-w-xs landscape:hidden">
                 {activeTenant.subtitle || activeTenant.name}
-                {activeGame.plays && <> · <span className="text-amber-400 font-bold">{activeGame.plays} jogadas</span></>}
               </p>
 
               {/* Action buttons */}
@@ -169,7 +168,7 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
                 </button>
 
                 <button
-                  onClick={() => setRomPickerTenant(activeTenant)}
+                  onClick={() => onOpenRomPicker(activeTenant)}
                   className="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-500/30 text-zinc-400 text-[11px] font-mono shadow-lg active:scale-95 transition-transform"
                 >
                   📂 ROMs
@@ -194,7 +193,7 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
                 )}
               </div>
               <button
-                onClick={() => setRomPickerTenant(activeTenant)}
+                onClick={() => onOpenRomPicker(activeTenant)}
                 className="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-extrabold text-xs uppercase shadow-lg active:scale-95 transition-transform"
               >
                 {hasMappedDir(activeTenant) ? '⚙️ Reconfigurar' : '📂 Mapear Pasta de ROMs'}
@@ -231,11 +230,10 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
                 >
                   {game.boxArtUrl ? (
                     <>
-                      <img 
-                        src={GameScraperService.getCachedUrl(game.id) || game.boxArtUrl} 
-                        alt={game.title} 
-                        className="absolute inset-0 w-full h-full object-cover" 
-                        onLoad={(e) => GameScraperService.setCachedUrl(game.id, e.currentTarget.src)}
+                      <img
+                        src={game.boxArtUrl}
+                        alt={game.title}
+                        className="absolute inset-0 w-full h-full object-cover"
                         onError={(e) => {
                           const target = e.currentTarget;
                           const retryCount = parseInt(target.dataset.retryCount || '0', 10);
@@ -258,9 +256,8 @@ export const SteamOSDeckLayout: React.FC<Props> = ({
                   <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
 
                   <div className="relative p-2 landscape:p-1.5 z-10">
-                    <div className="flex justify-between items-start text-[8px] font-mono mb-0.5">
+                    <div className="flex justify-start items-start text-[8px] font-mono mb-0.5">
                       <span className="px-1 py-0.5 rounded bg-black/60 text-cyan-300 font-bold max-w-[40px] truncate">{game.size || 'N/A'}</span>
-                      <span className="text-amber-300 font-bold drop-shadow-md">★{game.rating || 5}</span>
                     </div>
 
                     <div>

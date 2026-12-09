@@ -6,12 +6,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="com.android.vending.BILLING" />
-    <!-- SAF: Acesso a ROMs nas pastas do usuário (sem permissão READ_EXTERNAL_STORAGE) -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.MANAGE_DOCUMENTS" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- ROMs: acesso via SAF (seletor de pasta do sistema) — sem acesso total a arquivos.
+         Screenshots: salvos via MediaStore em Pictures/CapivaraEmu — sem permissão de escrita. -->
 
     <!-- Recursos opcionais (não requeridos) -->
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -40,7 +36,6 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Capivara Emu"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:hardwareAccelerated="true"
@@ -61,16 +56,6 @@
             </intent-filter>
 
         </activity>
-
-        <!-- Google AdMob App ID de TESTE — substitua pelo seu antes de publicar -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
-
-        <!-- Desabilita inicialização automática do AdMob para controle manual -->
-        <meta-data
-            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
-            android:value="true" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

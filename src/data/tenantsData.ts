@@ -4,7 +4,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'MS3_TECTOY',
     name: 'PicoMaster',
-    subtitle: 'TecToy Brazilian Edition & Mappers',
+    year: '1985',
+    subtitle: '8-Bit Classic & Mappers',
     coreName: 'SMS Plus GX / PicoDrive',
     coreFile: 'picodrive_libretro_android.so',
     extensions: ['sms', 'bin'],
@@ -24,7 +25,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'SNES_SNES9X',
     name: 'Super9x',
-    subtitle: 'SNES High Fidelity Engine',
+    year: '1990',
+    subtitle: '16-Bit High Fidelity Engine',
     coreName: 'Snes9x',
     coreFile: 'snes9x_libretro_android.so',
     extensions: ['smc', 'sfc', 'zip'],
@@ -44,6 +46,7 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'GENESIS_GENPLUSGX',
     name: 'GenPlus-X',
+    year: '1988',
     subtitle: 'Blast Processing 16-Bit',
     coreName: 'Genesis Plus GX',
     coreFile: 'genesis_plus_gx_libretro_android.so',
@@ -63,7 +66,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'GBA_MGBA',
     name: 'mGBA-X',
-    subtitle: 'Game Boy Advance 32-Bit',
+    year: '2001',
+    subtitle: 'Portátil 32-Bit',
     coreName: 'mGBA',
     coreFile: 'mgba_libretro_android.so',
     extensions: ['gba', 'zip'],
@@ -79,7 +83,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'PS1_PCSX',
     name: 'DuckStation / PCSX',
-    subtitle: 'PlayStation 32-Bit 3D Hardware Accelerated',
+    year: '1994',
+    subtitle: '32-Bit 3D com aceleração de hardware',
     coreName: 'PCSX ReARMed / DuckStation',
     coreFile: 'pcsx_rearmed_libretro_android.so',
     extensions: ['cue', 'bin', 'chd', 'pbp', 'iso'],
@@ -98,7 +103,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'N64_MUPEN64PLUS',
     name: 'Mupen64-NX',
-    subtitle: 'Nintendo 64 Dynarec',
+    year: '1996',
+    subtitle: '64-Bit Dynarec',
     coreName: 'Mupen64Plus-Next (GLES3)',
     coreFile: 'mupen64plus_next_gles3_libretro_android.so',
     extensions: ['n64', 'z64', 'v64', 'zip'],
@@ -112,7 +118,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'NEOGEO_FBNEO',
     name: 'FBNeo (MVS/AES)',
-    subtitle: 'SNK NeoGeo Arcade & Home Console 24-Meg',
+    year: '1990',
+    subtitle: 'Arcade & console doméstico 24-Meg',
     coreName: 'FinalBurn Neo',
     coreFile: 'fbneo_libretro_android.so',
     extensions: ['zip', '7z', 'neo'],
@@ -127,7 +134,8 @@ export const TENANTS: TenantInfo[] = [
   {
     id: 'DREAMCAST_FLYCAST',
     name: 'Dreamcast (Flycast)',
-    subtitle: 'Sega 128-Bit 3D Arcade NAOMI Engine',
+    year: '1998',
+    subtitle: '128-Bit 3D Arcade Engine',
     coreName: 'Flycast (GLES3)',
     coreFile: 'flycast_libretro_android.so',
     extensions: ['chd', 'cdi', 'gdi', 'cue', 'zip'],

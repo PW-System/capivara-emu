@@ -8,8 +8,11 @@ import { SteamOSDeckLayout } from './components/layouts/SteamOSDeckLayout';
 import { SwitchMinimalLayout } from './components/layouts/SwitchMinimalLayout';
 import { ScraperModal } from './components/layouts/ScraperModal';
 import { ScraperService } from './services/ScraperService';
+import { formatFileSize } from './utils/formatFileSize';
 import { SaveStateModal } from './components/SaveStateModal';
 import { AutofireSettings } from './components/AutofireSettings';
+import { RomFolderPickerModal } from './components/RomFolderPickerModal';
+import { OnboardingModal } from './components/OnboardingModal';
 import { registerPlugin } from '@capacitor/core';
 
 const CapivaraEngine = registerPlugin<any>('CapivaraEngine');
@@ -26,6 +29,15 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() => getStoredLang());
   const [isScraperOpen, setIsScraperOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [romPickerTenant, setRomPickerTenant] = useState<TenantInfo | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !localStorage.getItem('capivara_onboarding_seen')
+  );
+
+  const closeOnboarding = () => {
+    localStorage.setItem('capivara_onboarding_seen', '1');
+    setShowOnboarding(false);
+  };
 
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [saveModalMode, setSaveModalMode] = useState<'save' | 'load'>('save');
@@ -54,7 +66,7 @@ export default function App() {
               name: f.name,
               tenantId: tenant.id,
               fileName: f.name,
-              fileSize: 'N/A',
+              fileSize: formatFileSize(f.size),
               crc32: 'N/A',
               boxArtUrl: '',
               rating: 0,
@@ -212,37 +224,74 @@ export default function App() {
 
 
       {activeLayout === 'steamos' ? (
-        <SteamOSDeckLayout 
-          tenants={tenantsState} 
+        <SteamOSDeckLayout
+          tenants={tenantsState}
           initialTenantId={lastActiveTenantId}
-          onLaunch={handleLaunchGame} 
+          onLaunch={handleLaunchGame}
           onRunScraper={handleRunScraper}
           onOpenSaves={handleOpenSaves}
           onOpenAutofire={handleOpenAutofire}
           onToggleLayout={toggleLayout}
           onRomsMapped={loadAllRoms}
+          onOpenRomPicker={setRomPickerTenant}
+          isRomPickerOpen={romPickerTenant !== null}
           lang={lang}
           onToggleLang={toggleLang}
         />
       ) : (
-        <SwitchMinimalLayout 
-          tenants={tenantsState} 
+        <SwitchMinimalLayout
+          tenants={tenantsState}
           initialTenantId={lastActiveTenantId}
-          onLaunch={handleLaunchGame} 
+          onLaunch={handleLaunchGame}
           onRunScraper={handleRunScraper}
           onOpenSaves={handleOpenSaves}
           onOpenAutofire={handleOpenAutofire}
           onToggleLayout={toggleLayout}
           onRomsMapped={loadAllRoms}
+          onOpenRomPicker={setRomPickerTenant}
+          isRomPickerOpen={romPickerTenant !== null}
           lang={lang}
           onToggleLang={toggleLang}
         />
       )}
 
-      <ScraperModal 
+      {/* Seletor de pasta de ROMs (única instância — layouts e onboarding usam este) */}
+      {romPickerTenant && (
+        <RomFolderPickerModal
+          tenant={romPickerTenant}
+          onClose={() => setRomPickerTenant(null)}
+          onMapped={() => {
+            setRomPickerTenant(null);
+            loadAllRoms();
+          }}
+        />
+      )}
+
+      {/* Boas-vindas de primeira abertura */}
+      <OnboardingModal
+        isOpen={showOnboarding}
+        onClose={closeOnboarding}
+        onMapFolder={(tenant) => {
+          closeOnboarding();
+          setRomPickerTenant(tenant);
+        }}
+        firstTenant={tenantsState[0] ?? null}
+        lang={lang}
+      />
+
+      <ScraperModal
         isOpen={isScraperOpen}
         onClose={() => setIsScraperOpen(false)}
         onComplete={onScraperComplete}
+        games={tenantsState.flatMap((t) =>
+          (t.games || []).map((g) => ({
+            id: g.id,
+            title: g.title,
+            fileName: g.fileName,
+            tenantId: t.id,
+            color: t.color,
+          }))
+        )}
       />
 
       {isSaveModalOpen && selectedTenantForModal && selectedGameForModal && (

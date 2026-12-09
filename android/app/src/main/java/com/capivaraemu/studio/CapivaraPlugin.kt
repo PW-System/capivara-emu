@@ -96,6 +96,7 @@ class CapivaraPlugin : Plugin() {
                         val fileObj = JSObject()
                         fileObj.put("name", file.name ?: "Unknown")
                         fileObj.put("uri", file.uri.toString())
+                        fileObj.put("size", file.length())
                         filesArray.put(fileObj)
                     }
                 }
@@ -127,6 +128,7 @@ class CapivaraPlugin : Plugin() {
                         val fileObj = JSObject()
                         fileObj.put("name", file.name ?: "Unknown")
                         fileObj.put("uri", file.uri.toString())
+                        fileObj.put("size", file.length())
                         filesArray.put(fileObj)
                     }
                 }
@@ -734,16 +736,22 @@ class CapivaraPlugin : Plugin() {
                 val bmp = android.graphics.Bitmap.createBitmap(argbPixels, width, height,
                     android.graphics.Bitmap.Config.ARGB_8888)
 
-                // Save full-res JPEG to Pictures/CapivaraEmu
-                val picturesDir = android.os.Environment.getExternalStoragePublicDirectory(
-                    android.os.Environment.DIRECTORY_PICTURES)
-                val capDir = java.io.File(picturesDir, "CapivaraEmu")
-                capDir.mkdirs()
+                // Save full-res JPEG to Pictures/CapivaraEmu via MediaStore
+                // (scoped storage — não precisa de MANAGE_EXTERNAL_STORAGE)
                 val fileName = "screenshot_${System.currentTimeMillis()}.jpg"
-                val file = java.io.File(capDir, fileName)
-                FileOutputStream(file).use { out ->
-                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out)
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                        android.os.Environment.DIRECTORY_PICTURES + "/CapivaraEmu")
                 }
+                val resolver = context.contentResolver
+                val imageUri = resolver.insert(
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("MediaStore indisponível")
+                resolver.openOutputStream(imageUri)?.use { out ->
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out)
+                } ?: throw IllegalStateException("Não consegui abrir o arquivo da screenshot")
 
                 // Create small thumbnail (320×240) as base64 for SaveState cards
                 val thumbW = 320
@@ -757,9 +765,9 @@ class CapivaraPlugin : Plugin() {
                 bmp.recycle()
                 thumbBmp.recycle()
 
-                udpLog("Screenshot saved: ${file.absolutePath}")
+                udpLog("Screenshot saved: $imageUri")
                 call.resolve(JSObject()
-                    .put("path", file.absolutePath)
+                    .put("path", imageUri.toString())
                     .put("thumbnailBase64", "data:image/jpeg;base64,$thumbBase64"))
 
             } catch (e: Exception) {
